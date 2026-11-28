@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343984673747",
+    "project_id": "messcheck-870e6",
+    "storage_bucket": "messcheck-870e6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343984673747:android:71e3d69492fb55fb2c9526",
+        "android_client_info": {
+          "package_name": "in.cegrub.mess_check"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIAaNXs7KOXThRmVr4Xv6nykhTxoAxm3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
