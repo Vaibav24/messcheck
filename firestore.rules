@@ -1,0 +1,79 @@
+rules_version = '2';
+
+// MessCheck security rules.
+// Paste these in Firebase console -> Firestore Database -> Rules -> Publish.
+//
+// - New accounts can only create themselves as an UNAPPROVED inspector.
+// - The warden role can only be given from the Firebase console.
+// - Approved inspectors can submit ONE inspection per mess per day, for
+//   their own mess only, and can never edit or delete it.
+// - The warden can read everything and approve / move / remove inspectors.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isWarden() {
+      return hasProfile() && myProfile().role == 'warden';
+    }
+
+    function isApprovedInspector() {
+      return hasProfile() &&
+        myProfile().role == 'inspector' &&
+        myProfile().approved == true;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isWarden());
+
+      // First-time profile: must be yourself, an inspector, not approved.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'inspector'
+        && request.resource.data.approved == false
+        && request.resource.data.removed == false
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 1
+        && request.resource.data.messId is string;
+
+      // Only the warden can approve, remove or move inspectors,
+      // and he can't turn anyone into a warden from the app.
+      allow update: if isWarden()
+        && request.resource.data.role == resource.data.role;
+
+      allow delete: if false;
+    }
+
+    match /inspections/{inspectionId} {
+      // resource == null lets the app check "already submitted today?"
+      allow read: if isWarden() || (
+        isApprovedInspector() &&
+        (resource == null || resource.data.messId == myProfile().messId)
+      );
+
+      allow create: if isApprovedInspector()
+        && request.resource.data.inspectorUid == request.auth.uid
+        && request.resource.data.messId == myProfile().messId
+        && inspectionId == request.resource.data.messId + '_' + request.resource.data.date
+        && request.resource.data.passCount is int
+        && request.resource.data.passCount >= 0
+        && request.resource.data.passCount <= 14
+        && request.resource.data.rating in ['satisfactory', 'action'];
+
+      // Locked after submission.
+      allow update, delete: if false;
+    }
+  }
+}
