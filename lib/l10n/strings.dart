@@ -137,6 +137,10 @@ const Map<String, Map<String, String>> _strings = {
     'ta': 'பதவி (எ.கா. உணவக ஆய்வாளர், உதவி காப்பாளர்)',
   },
   'continue': {'en': 'Continue', 'ta': 'தொடர்க'},
+  'yourRole': {'en': 'You are the', 'ta': 'உங்கள் பதவி'},
+  'roleMess': {'en': 'Mess Inspector', 'ta': 'உணவக ஆய்வாளர்'},
+  'roleAsst': {'en': 'Asst. Mess Inspector', 'ta': 'உதவி உணவக ஆய்வாளர்'},
+  'pickRole': {'en': 'Pick your role', 'ta': 'உங்கள் பதவியைத் தேர்ந்தெடுக்கவும்'},
   'pickMess': {'en': 'Pick your mess', 'ta': 'உங்கள் உணவகத்தைத் தேர்ந்தெடுக்கவும்'},
   'errPhone': {'en': 'Enter a 10-digit phone number.', 'ta': '10 இலக்க கைப்பேசி எண்ணை உள்ளிடவும்.'},
 
@@ -170,6 +174,8 @@ const Map<String, Map<String, String>> _strings = {
 
   // Form
   'stepDetails': {'en': 'Details', 'ta': 'விவரங்கள்'},
+  'stepChecklist': {'en': 'Checklist', 'ta': 'ஆய்வுப் பட்டியல்'},
+  'leftToAnswer': {'en': '{n} left', 'ta': 'இன்னும் {n}'},
   'stepDefects': {'en': 'Defects & actions', 'ta': 'குறைபாடுகள் & நடவடிக்கைகள்'},
   'stepReview': {'en': 'Review & submit', 'ta': 'சரிபார்த்து சமர்ப்பி'},
   'stepOf': {'en': 'Step {a} of {b}', 'ta': 'படி {a} / {b}'},

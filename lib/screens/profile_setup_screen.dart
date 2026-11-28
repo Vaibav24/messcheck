@@ -18,7 +18,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _phone = TextEditingController();
-  final _designation = TextEditingController(text: 'Mess Inspector');
+  String? _role; // 'mess_inspector' | 'asst_inspector'
   String? _messId;
   bool _busy = false;
   bool _tried = false;
@@ -27,13 +27,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   void dispose() {
     _name.dispose();
     _phone.dispose();
-    _designation.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final valid = _form.currentState!.validate();
-    if (!valid || _messId == null) {
+    if (!valid || _messId == null || _role == null) {
       setState(() => _tried = true); // shows the "pick your mess" error
       return;
     }
@@ -42,7 +41,7 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
       await Db.createProfile(
         name: _name.text,
         phone: _phone.text,
-        designation: _designation.text,
+        designation: _role!,
         messId: _messId!,
       );
     } catch (e) {
@@ -104,17 +103,30 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                     ? context.tr('errPhone')
                     : null,
               ),
-              const SizedBox(height: 14),
-              TextFormField(
-                controller: _designation,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: context.tr('designation'),
-                  prefixIcon: const Icon(Icons.badge_outlined),
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? context.tr('required') : null,
+              SectionHeader(context.tr('yourRole')),
+              Row(
+                children: [
+                  for (final r in const ['mess_inspector', 'asst_inspector']) ...[
+                    Expanded(
+                      child: _RoleTile(
+                        label: context.tr(r == 'mess_inspector' ? 'roleMess' : 'roleAsst'),
+                        icon: r == 'mess_inspector'
+                            ? Icons.workspace_premium_outlined
+                            : Icons.support_agent_outlined,
+                        selected: _role == r,
+                        onTap: () => setState(() => _role = r),
+                      ),
+                    ),
+                    if (r == 'mess_inspector') const SizedBox(width: 10),
+                  ],
+                ],
               ),
+              if (_role == null && _tried)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, top: 6),
+                  child: Text(context.tr('pickRole'),
+                      style: const TextStyle(color: AppColors.fail)),
+                ),
               SectionHeader(context.tr('whichMess')),
               for (final m in messes)
                 Padding(
@@ -192,6 +204,55 @@ class _MessTile extends StatelessWidget {
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_off,
                 color: selected ? AppColors.primary : AppColors.muted,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoleTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  const _RoleTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primary : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? AppColors.primary : AppColors.border),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 28, color: selected ? Colors.white : AppColors.primary),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : AppColors.text,
+                ),
               ),
             ],
           ),

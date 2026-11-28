@@ -31,6 +31,23 @@ class AppUser {
 
   bool get isWarden => role == 'warden';
 
+  /// designation is 'mess_inspector' or 'asst_inspector'
+  /// (older accounts may have free text).
+  bool get isAsst => designation == 'asst_inspector';
+
+  String roleLabel(String lang) {
+    switch (designation) {
+      case 'mess_inspector':
+        return lang == 'ta' ? 'உணவக ஆய்வாளர்' : 'Mess Inspector';
+      case 'asst_inspector':
+        return lang == 'ta' ? 'உதவி உணவக ஆய்வாளர்' : 'Asst. Mess Inspector';
+      default:
+        return designation.isEmpty
+            ? (lang == 'ta' ? 'ஆய்வாளர்' : 'Inspector')
+            : designation;
+    }
+  }
+
   factory AppUser.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
     return AppUser(

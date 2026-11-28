@@ -82,8 +82,6 @@ class MessHistoryScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              _ScoreStrip(inspections: recent.reversed.toList()),
               SectionHeader(context.tr('mostFailed')),
               if (topFails.isEmpty)
                 Text(context.tr('nothingFailed'),
@@ -146,45 +144,4 @@ class _StatCard extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// Tiny bar chart of daily scores (oldest -> newest).
-class _ScoreStrip extends StatelessWidget {
-  final List<Inspection> inspections;
-  const _ScoreStrip({required this.inspections});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
-        child: SizedBox(
-          height: 90,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final i in inspections)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                    child: Tooltip(
-                      message: '${i.date}: ${i.passCount}/14',
-                      child: Container(
-                        height: 8 + 82 * (i.passCount / totalItems),
-                        decoration: BoxDecoration(
-                          color: i.rating == 'satisfactory'
-                              ? AppColors.pass
-                              : AppColors.fail,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

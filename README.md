@@ -5,8 +5,8 @@ Android · Flutter · Firebase · English + தமிழ்
 
 ## Features
 **Inspectors**
-- One-time login, with name / phone / designation / mess entered on first use
-- The 14-point checklist from the warden's paper form, one section per screen, with big Pass / Fail buttons
+- One-time login, with name / phone / role (Mess Inspector or Asst.) / mess entered on first use
+- The 14-point checklist from the warden's paper form on one page, grouped by section, with big Pass / Fail buttons
 - Notes on failed points, which are auto-added to the defect & corrective action table
 - Auto score (x/14) and suggested rating
 - Draft auto-saves on the phone, so nothing is lost if the app closes

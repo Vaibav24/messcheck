@@ -131,7 +131,7 @@ class _InspectorCard extends StatelessWidget {
                       Text(user.name,
                           style: const TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w800)),
-                      Text(user.designation,
+                      Text(user.roleLabel(lang),
                           style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                     ],
                   ),

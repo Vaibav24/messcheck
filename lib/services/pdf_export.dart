@@ -155,7 +155,7 @@ class PdfExport {
             pw.Row(children: [
               field('Asst. Supervisor', insp.asstSupervisor),
               field('Mess Supervisor', insp.messSupervisor),
-              field('Supervisor seen', insp.supervisorSeen ? 'Yes' : 'No'),
+              field('Submitted by', insp.inspectorName),
             ]),
             pw.Divider(thickness: 0.6),
             pw.Row(

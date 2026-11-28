@@ -46,7 +46,7 @@ If `flutter pub get` can't resolve versions, run `flutter pub upgrade --major-ve
 (The app itself can never make someone a warden, so nobody can promote themselves.)
 
 ## 6. Inspectors
-Each inspector installs the app, creates an account and fills name / phone / designation / mess once.
+Each inspector installs the app, creates an account and fills name / phone / role (Mess Inspector or Asst. Mess Inspector) / mess once.
 The warden sees them under **Inspectors → Waiting for your approval** and taps **Approve**.
 
 ## 7. Build the APK to share

@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/inspection.dart';
 
 /// Saves the half-filled form on the phone, so nothing is lost if the app
-/// closes or there's no signal. Also remembers last-used names (contractor,
-/// supervisors) to pre-fill tomorrow's form.
+/// closes or there's no signal. Also remembers the mess type and contractor
+/// name to pre-fill tomorrow's form.
 class LocalStore {
   LocalStore._();
 
@@ -53,8 +53,6 @@ class LocalStore {
       jsonEncode({
         'messType': insp.messType,
         'contractorName': insp.contractorName,
-        'asstSupervisor': insp.asstSupervisor,
-        'messSupervisor': insp.messSupervisor,
       }),
     );
   }
@@ -73,9 +71,7 @@ class LocalStore {
         final m = jsonDecode(raw) as Map<String, dynamic>;
         insp
           ..messType = m['messType'] as String? ?? ''
-          ..contractorName = m['contractorName'] as String? ?? ''
-          ..asstSupervisor = m['asstSupervisor'] as String? ?? ''
-          ..messSupervisor = m['messSupervisor'] as String? ?? '';
+          ..contractorName = m['contractorName'] as String? ?? '';
       } catch (_) {}
     }
     return insp;

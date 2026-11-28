@@ -101,12 +101,12 @@ class _InspectionDetailScreenState extends State<InspectionDetailScreen> {
                     _kv(context.tr('contractorName'), insp.contractorName),
                   _kv(context.tr('studentsFed'), insp.studentsFed),
                   _kv(context.tr('auditTime'), insp.auditTime),
-                  _kv(context.tr('messSupervisor'), insp.messSupervisor),
-                  _kv(context.tr('asstSupervisor'),
-                      insp.asstSupervisor.isEmpty ? '-' : insp.asstSupervisor),
-                  _kv(context.tr('supervisorSeen'),
-                      context.tr(insp.supervisorSeen ? 'yes' : 'no')),
-                  _kv(context.tr('inspector'), insp.inspectorName),
+                  if (insp.messSupervisor.isNotEmpty)
+                    _kv(context.tr('roleMess'), insp.messSupervisor),
+                  if (insp.asstSupervisor.isNotEmpty)
+                    _kv(context.tr('roleAsst'), insp.asstSupervisor),
+                  if (insp.messSupervisor.isEmpty && insp.asstSupervisor.isEmpty)
+                    _kv(context.tr('inspector'), insp.inspectorName),
                   if (insp.submittedAt != null)
                     _kv(context.tr('submittedBy'),
                         DateFormat('d MMM yyyy, h:mm a').format(insp.submittedAt!)),

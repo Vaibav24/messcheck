@@ -12,7 +12,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 
 /// The daily checklist, one step per screen:
-/// Details -> 6 sections -> Defects -> Review & submit.
+/// Details -> Checklist (all 14 points) -> Defects -> Review & submit.
 class InspectionFormScreen extends StatefulWidget {
   final AppUser me;
   const InspectionFormScreen({super.key, required this.me});
@@ -22,7 +22,7 @@ class InspectionFormScreen extends StatefulWidget {
 }
 
 class _InspectionFormScreenState extends State<InspectionFormScreen> {
-  static const int _steps = 1 + 6 + 2; // details + sections + defects + review
+  static const int _steps = 4; // details, checklist (all 14), defects, review
 
   final _pager = PageController();
   final _detailsForm = GlobalKey<FormState>();
@@ -31,6 +31,9 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
   bool _showErrors = false;
   bool _confirmed = false;
   bool _submitting = false;
+
+  /// One key per checklist point, to scroll to it (e.g. the first unanswered one).
+  final Map<int, GlobalKey> _itemKeys = {for (final i in allItems) i.no: GlobalKey()};
 
   @override
   void initState() {
@@ -61,10 +64,9 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
   // ---------- Navigation ----------
 
   String _stepTitle(BuildContext context, int step) {
-    final lang = context.lang;
     if (step == 0) return context.tr('stepDetails');
-    if (step <= 6) return checklist[step - 1].title(lang);
-    if (step == 7) return context.tr('stepDefects');
+    if (step == 1) return context.tr('stepChecklist');
+    if (step == 2) return context.tr('stepDefects');
     return context.tr('stepReview');
   }
 
@@ -77,11 +79,12 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
         _toast(context.tr('fillRequired'));
         return false;
       }
-    } else if (_step <= 6) {
-      final section = checklist[_step - 1];
-      if (!section.items.every((i) => insp.answers.containsKey(i.no))) {
+    } else if (_step == 1) {
+      final missing = allItems.where((i) => !insp.answers.containsKey(i.no)).toList();
+      if (missing.isNotEmpty) {
         setState(() => _showErrors = true);
-        _toast(context.tr('answerAll'));
+        _toast('${context.tr('answerAll')} (${fill(context.tr('leftToAnswer'), {'n': missing.length})})');
+        _scrollToItem(missing.first.no, delay: Duration.zero);
         return false;
       }
     }
@@ -90,8 +93,8 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
 
   void _goTo(int step) {
     FocusScope.of(context).unfocus();
-    if (step == 7) _syncDefects();
-    if (step == 8 && _insp!.rating.isEmpty) _insp!.rating = _insp!.suggestedRating;
+    if (step == 2) _syncDefects();
+    if (step == 3 && _insp!.rating.isEmpty) _insp!.rating = _insp!.suggestedRating;
     setState(() {
       _step = step;
       _showErrors = false;
@@ -99,6 +102,17 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
     _pager.animateToPage(step,
         duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
     _changed();
+  }
+
+  /// Scrolls the checklist page so point [no] is visible.
+  void _scrollToItem(int no, {Duration delay = const Duration(milliseconds: 320)}) {
+    Future.delayed(delay, () {
+      final ctx = _itemKeys[no]?.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx,
+            alignment: 0.1, duration: const Duration(milliseconds: 300));
+      }
+    });
   }
 
   void _next() {
@@ -167,7 +181,10 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
       insp
         ..inspectorUid = widget.me.uid
         ..inspectorName = widget.me.name
-        ..date = todayKey(); // in case the form was left open overnight
+        ..date = todayKey() // in case the form was left open overnight
+        // The paper form's supervisor fields = the person submitting.
+        ..messSupervisor = widget.me.isAsst ? '' : widget.me.name
+        ..asstSupervisor = widget.me.isAsst ? widget.me.name : '';
       await Db.submit(insp);
       await LocalStore.saveLastHeader(insp);
       await LocalStore.clearDrafts();
@@ -241,7 +258,9 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
               step: _step,
               total: _steps,
               title: _stepTitle(context, _step),
-              icon: (_step >= 1 && _step <= 6) ? checklist[_step - 1].icon : null,
+              trailing: _step == 1
+                  ? '${insp.answers.length}/$totalItems'
+                  : null,
             ),
             Expanded(
               child: PageView(
@@ -250,17 +269,17 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
                 children: [
                   _DetailsStep(
                     formKey: _detailsForm,
+                    me: widget.me,
                     insp: insp,
                     showErrors: _showErrors,
                     onChanged: _changed,
                   ),
-                  for (final s in checklist)
-                    _SectionStep(
-                      section: s,
-                      insp: insp,
-                      showErrors: _showErrors,
-                      onChanged: _changed,
-                    ),
+                  _ChecklistStep(
+                    insp: insp,
+                    itemKeys: _itemKeys,
+                    showErrors: _showErrors,
+                    onChanged: _changed,
+                  ),
                   _DefectsStep(insp: insp, onChanged: _changed),
                   _ReviewStep(
                     insp: insp,
@@ -268,9 +287,8 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
                     onConfirmed: (v) => setState(() => _confirmed = v),
                     onChanged: _changed,
                     onJumpToItem: (no) {
-                      final idx = checklist.indexWhere(
-                          (s) => s.items.any((i) => i.no == no));
-                      _goTo(idx + 1);
+                      _goTo(1);
+                      _scrollToItem(no);
                     },
                   ),
                 ],
@@ -296,12 +314,12 @@ class _ProgressHeader extends StatelessWidget {
   final int step;
   final int total;
   final String title;
-  final String? icon;
+  final String? trailing;
   const _ProgressHeader({
     required this.step,
     required this.total,
     required this.title,
-    this.icon,
+    this.trailing,
   });
 
   @override
@@ -326,9 +344,28 @@ class _ProgressHeader extends StatelessWidget {
                 color: AppColors.muted, fontWeight: FontWeight.w600, fontSize: 13),
           ),
           const SizedBox(height: 2),
-          Text(
-            '${icon != null ? '$icon  ' : ''}$title',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                ),
+              ),
+              if (trailing != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.passBg,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    trailing!,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, color: AppColors.pass),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -415,12 +452,14 @@ class _BottomBar extends StatelessWidget {
 
 class _DetailsStep extends StatelessWidget {
   final GlobalKey<FormState> formKey;
+  final AppUser me;
   final Inspection insp;
   final bool showErrors;
   final VoidCallback onChanged;
 
   const _DetailsStep({
     required this.formKey,
+    required this.me,
     required this.insp,
     required this.showErrors,
     required this.onChanged,
@@ -448,6 +487,11 @@ class _DetailsStep extends StatelessWidget {
                   _InfoRow(label: context.tr('date'), value: prettyDate(insp.date)),
                   const Divider(height: 22),
                   _InfoRow(label: context.tr('shift'), value: '☀️ ${context.tr('morning')}'),
+                  const Divider(height: 22),
+                  _InfoRow(
+                    label: me.roleLabel(lang),
+                    value: me.name,
+                  ),
                 ],
               ),
             ),
@@ -541,29 +585,6 @@ class _DetailsStep extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          TextFormField(
-            initialValue: insp.messSupervisor,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: context.tr('messSupervisor')),
-            validator: req,
-            onChanged: (v) {
-              insp.messSupervisor = v;
-              onChanged();
-            },
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            initialValue: insp.asstSupervisor,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(
-              labelText: '${context.tr('asstSupervisor')} (${context.tr('optional')})',
-            ),
-            onChanged: (v) {
-              insp.asstSupervisor = v;
-              onChanged();
-            },
-          ),
         ],
       ),
     );
@@ -636,16 +657,77 @@ class _ChoiceBox extends StatelessWidget {
   }
 }
 
-// ---------------- Steps 2-7: Checklist sections ----------------
+// ---------------- Step 2: Checklist (all 14 points, one page) ----------------
 
-class _SectionStep extends StatelessWidget {
-  final ChecklistSection section;
+class _ChecklistStep extends StatelessWidget {
+  final Inspection insp;
+  final Map<int, GlobalKey> itemKeys;
+  final bool showErrors;
+  final VoidCallback onChanged;
+
+  const _ChecklistStep({
+    required this.insp,
+    required this.itemKeys,
+    required this.showErrors,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = context.lang;
+    // SingleChildScrollView (not ListView) so every point is built and
+    // "scroll to the first unanswered point" always works.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final section in checklist) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 14, 2, 10),
+              child: Row(
+                children: [
+                  Text(section.icon, style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${section.no}. ${section.title(lang)}',
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final item in section.items) ...[
+              _ItemCard(
+                key: itemKeys[item.no],
+                item: item,
+                insp: insp,
+                showErrors: showErrors,
+                onChanged: onChanged,
+              ),
+              const SizedBox(height: 12),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemCard extends StatelessWidget {
+  final ChecklistItem item;
   final Inspection insp;
   final bool showErrors;
   final VoidCallback onChanged;
 
-  const _SectionStep({
-    required this.section,
+  const _ItemCard({
+    super.key,
+    required this.item,
     required this.insp,
     required this.showErrors,
     required this.onChanged,
@@ -654,95 +736,85 @@ class _SectionStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = context.lang;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-      children: [
-        for (final item in section.items) ...[
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(
-                color: (showErrors && !insp.answers.containsKey(item.no))
-                    ? AppColors.fail
-                    : AppColors.border,
-                width: (showErrors && !insp.answers.containsKey(item.no)) ? 2 : 1,
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 30,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: AppColors.bg,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text('${item.no}',
-                            style: const TextStyle(fontWeight: FontWeight.w800)),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          item.title(lang),
-                          style: const TextStyle(
-                              fontSize: 17, fontWeight: FontWeight.w800, height: 1.3),
-                        ),
-                      ),
-                    ],
+    final missing = showErrors && !insp.answers.containsKey(item.no);
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(
+          color: missing ? AppColors.fail : AppColors.border,
+          width: missing ? 2 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.bg,
+                    borderRadius: BorderRadius.circular(9),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    item.detail(lang),
+                  child: Text('${item.no}',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    item.title(lang),
                     style: const TextStyle(
-                        fontSize: 15, color: AppColors.muted, height: 1.5),
+                        fontSize: 17, fontWeight: FontWeight.w800, height: 1.3),
                   ),
-                  const SizedBox(height: 14),
-                  PassFailButtons(
-                    value: insp.answers[item.no],
-                    onChanged: (v) {
-                      HapticFeedback.selectionClick();
-                      insp.answers[item.no] = v;
-                      if (v) insp.notes.remove(item.no);
-                      onChanged();
-                    },
-                  ),
-                  if (insp.answers[item.no] == false) ...[
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      key: ValueKey('note${item.no}'),
-                      initialValue: insp.notes[item.no] ?? '',
-                      maxLines: 2,
-                      minLines: 1,
-                      textCapitalization: TextCapitalization.sentences,
-                      decoration: InputDecoration(
-                        hintText: context.tr('addNote'),
-                        fillColor: AppColors.failBg.withValues(alpha: 0.4),
-                      ),
-                      onChanged: (v) {
-                        insp.notes[item.no] = v;
-                        onChanged();
-                      },
-                    ),
-                  ],
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 14),
-        ],
-      ],
+            const SizedBox(height: 10),
+            Text(
+              item.detail(lang),
+              style: const TextStyle(fontSize: 15, color: AppColors.muted, height: 1.5),
+            ),
+            const SizedBox(height: 14),
+            PassFailButtons(
+              value: insp.answers[item.no],
+              onChanged: (v) {
+                HapticFeedback.selectionClick();
+                insp.answers[item.no] = v;
+                if (v) insp.notes.remove(item.no);
+                onChanged();
+              },
+            ),
+            if (insp.answers[item.no] == false) ...[
+              const SizedBox(height: 12),
+              TextFormField(
+                key: ValueKey('note${item.no}'),
+                initialValue: insp.notes[item.no] ?? '',
+                maxLines: 2,
+                minLines: 1,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: context.tr('addNote'),
+                  fillColor: AppColors.failBg.withValues(alpha: 0.4),
+                ),
+                onChanged: (v) {
+                  insp.notes[item.no] = v;
+                  onChanged();
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-// ---------------- Step 8: Defects ----------------
+// ---------------- Step 3: Defects ----------------
 
 class _DefectsStep extends StatelessWidget {
   final Inspection insp;
@@ -918,7 +990,7 @@ class _DefectCard extends StatelessWidget {
   }
 }
 
-// ---------------- Step 9: Review & submit ----------------
+// ---------------- Step 4: Review & submit ----------------
 
 class _ReviewStep extends StatelessWidget {
   final Inspection insp;
@@ -1033,16 +1105,6 @@ class _ReviewStep extends StatelessWidget {
         Card(
           child: Column(
             children: [
-              CheckboxListTile(
-                value: insp.supervisorSeen,
-                onChanged: (v) {
-                  insp.supervisorSeen = v ?? false;
-                  onChanged();
-                },
-                title: Text(context.tr('supervisorSeen')),
-                controlAffinity: ListTileControlAffinity.leading,
-              ),
-              const Divider(height: 1),
               CheckboxListTile(
                 value: confirmed,
                 onChanged: (v) => onConfirmed(v ?? false),
