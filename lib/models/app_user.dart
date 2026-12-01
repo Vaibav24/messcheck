@@ -38,12 +38,12 @@ class AppUser {
   String roleLabel(String lang) {
     switch (designation) {
       case 'mess_inspector':
-        return lang == 'ta' ? 'உணவக ஆய்வாளர்' : 'Mess Inspector';
+        return lang == 'ta' ? 'உணவக மேற்பார்வையாளர்' : 'Mess Supervisor';
       case 'asst_inspector':
-        return lang == 'ta' ? 'உதவி உணவக ஆய்வாளர்' : 'Asst. Mess Inspector';
+        return lang == 'ta' ? 'உதவி உணவக மேற்பார்வையாளர்' : 'Asst. Mess Supervisor';
       default:
         return designation.isEmpty
-            ? (lang == 'ta' ? 'ஆய்வாளர்' : 'Inspector')
+            ? (lang == 'ta' ? 'மேற்பார்வையாளர்' : 'Supervisor')
             : designation;
     }
   }

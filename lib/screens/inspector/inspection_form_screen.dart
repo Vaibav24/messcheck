@@ -74,7 +74,7 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
     final insp = _insp!;
     if (_step == 0) {
       final ok = _detailsForm.currentState?.validate() ?? false;
-      if (!ok || insp.messType.isEmpty) {
+      if (!ok) {
         setState(() => _showErrors = true);
         _toast(context.tr('fillRequired'));
         return false;
@@ -147,8 +147,7 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
     insp.defects.removeWhere((d) =>
         d.itemNo != null &&
         !failed.contains(d.itemNo) &&
-        d.action.trim().isEmpty &&
-        d.responsible.trim().isEmpty);
+        d.action.trim().isEmpty);
     for (final no in failed) {
       if (insp.defects.any((d) => d.itemNo == no)) continue;
       final item = itemByNo(no);
@@ -186,7 +185,6 @@ class _InspectionFormScreenState extends State<InspectionFormScreen> {
         ..messSupervisor = widget.me.isAsst ? '' : widget.me.name
         ..asstSupervisor = widget.me.isAsst ? widget.me.name : '';
       await Db.submit(insp);
-      await LocalStore.saveLastHeader(insp);
       await LocalStore.clearDrafts();
       HapticFeedback.mediumImpact();
       messenger.showSnackBar(SnackBar(content: Text(submittedMsg)));
@@ -469,8 +467,6 @@ class _DetailsStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = context.lang;
     final mess = messById(insp.messId);
-    String? req(String? v) =>
-        (v == null || v.trim().isEmpty) ? context.tr('required') : null;
 
     return Form(
       key: formKey,
@@ -497,47 +493,6 @@ class _DetailsStep extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          Text(context.tr('type'),
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final t in const ['college', 'contractor']) ...[
-                Expanded(
-                  child: _ChoiceBox(
-                    label: context.tr(t),
-                    selected: insp.messType == t,
-                    error: showErrors && insp.messType.isEmpty,
-                    onTap: () {
-                      insp.messType = t;
-                      onChanged();
-                    },
-                  ),
-                ),
-                if (t == 'college') const SizedBox(width: 10),
-              ],
-            ],
-          ),
-          if (showErrors && insp.messType.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 6, left: 4),
-              child: Text(context.tr('required'),
-                  style: const TextStyle(color: AppColors.fail, fontSize: 12.5)),
-            ),
-          const SizedBox(height: 16),
-          if (insp.messType == 'contractor') ...[
-            TextFormField(
-              initialValue: insp.contractorName,
-              textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: context.tr('contractorName')),
-              validator: req,
-              onChanged: (v) {
-                insp.contractorName = v;
-                onChanged();
-              },
-            ),
-            const SizedBox(height: 14),
-          ],
           Row(
             children: [
               Expanded(
@@ -927,58 +882,38 @@ class _DefectCard extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          initialValue: defect.responsible,
-                          textCapitalization: TextCapitalization.words,
-                          decoration:
-                              InputDecoration(labelText: context.tr('responsible')),
-                          onChanged: (v) {
-                            defect.responsible = v;
-                            onChanged();
-                          },
+                  InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () async {
+                      final now = DateTime.now();
+                      final picked = await showDatePicker(
+                        context: context,
+                        firstDate: DateTime(now.year, now.month, now.day),
+                        lastDate: now.add(const Duration(days: 365)),
+                        initialDate: defect.targetDate.isNotEmpty
+                            ? parseDateKey(defect.targetDate)
+                            : now.add(const Duration(days: 1)),
+                      );
+                      if (picked != null) {
+                        defect.targetDate = dateKey(picked);
+                        onChanged();
+                      }
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: context.tr('targetDate'),
+                      ),
+                      child: Text(
+                        defect.targetDate.isEmpty
+                            ? context.tr('pickDate')
+                            : shortDate(defect.targetDate),
+                        style: TextStyle(
+                          color: defect.targetDate.isEmpty
+                              ? AppColors.muted
+                              : AppColors.text,
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 140,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () async {
-                            final now = DateTime.now();
-                            final picked = await showDatePicker(
-                              context: context,
-                              firstDate: DateTime(now.year, now.month, now.day),
-                              lastDate: now.add(const Duration(days: 365)),
-                              initialDate: defect.targetDate.isNotEmpty
-                                  ? parseDateKey(defect.targetDate)
-                                  : now.add(const Duration(days: 1)),
-                            );
-                            if (picked != null) {
-                              defect.targetDate = dateKey(picked);
-                              onChanged();
-                            }
-                          },
-                          child: InputDecorator(
-                            decoration: InputDecoration(
-                              labelText: context.tr('targetDate'),
-                            ),
-                            child: Text(
-                              defect.targetDate.isEmpty
-                                  ? context.tr('pickDate')
-                                  : shortDate(defect.targetDate),
-                              style: TextStyle(
-                                color: defect.targetDate.isEmpty
-                                    ? AppColors.muted
-                                    : AppColors.text,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ],
               ),

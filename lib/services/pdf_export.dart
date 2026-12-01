@@ -141,21 +141,13 @@ class PdfExport {
             pw.Row(children: [
               field('Mess Name', mess.nameEn),
               field('Date & Shift', '${shortDate(insp.date)}  AM (Morning)'),
-              field('Type', insp.messType == 'contractor'
-                  ? 'Contractor'
-                  : (insp.messType == 'college' ? 'College' : '-')),
-            ]),
-            pw.SizedBox(height: 3),
-            pw.Row(children: [
-              field('Contractor Name', insp.messType == 'contractor' ? insp.contractorName : '-'),
               field('No. Students Fed', insp.studentsFed),
-              field('Audit Time', insp.auditTime),
             ]),
             pw.SizedBox(height: 3),
             pw.Row(children: [
-              field('Asst. Supervisor', insp.asstSupervisor),
+              field('Audit Time', insp.auditTime),
               field('Mess Supervisor', insp.messSupervisor),
-              field('Submitted by', insp.inspectorName),
+              field('Asst. Supervisor', insp.asstSupervisor),
             ]),
             pw.Divider(thickness: 0.6),
             pw.Row(
@@ -174,27 +166,24 @@ class PdfExport {
               headerDecoration: pw.BoxDecoration(color: PdfColor.fromHex('#E8F0EE')),
               cellPadding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
               columnWidths: {
-                0: const pw.FlexColumnWidth(4),
-                1: const pw.FlexColumnWidth(4),
-                2: const pw.FlexColumnWidth(2),
-                3: const pw.FlexColumnWidth(1.3),
+                0: const pw.FlexColumnWidth(4.5),
+                1: const pw.FlexColumnWidth(4.5),
+                2: const pw.FlexColumnWidth(1.3),
               },
               headers: const [
                 'Defect / Non-Compliance Identified',
                 'Immediate Corrective Action Taken',
-                'Responsible Person',
                 'Target Date',
               ],
               data: defects.isEmpty
                   ? [
-                      ['None', '-', '-', '-'],
+                      ['None', '-', '-'],
                     ]
                   : [
                       for (var i = 0; i < defects.length; i++)
                         [
                           '${i + 1}. ${defects[i].defect}',
                           defects[i].action.isEmpty ? '-' : defects[i].action,
-                          defects[i].responsible.isEmpty ? '-' : defects[i].responsible,
                           defects[i].targetDate.isEmpty ? '-' : shortDate(defects[i].targetDate),
                         ],
                     ],
@@ -205,14 +194,14 @@ class PdfExport {
               field('Overall Rating',
                   insp.rating == 'satisfactory' ? 'Satisfactory' : 'Action Required'),
               field(
-                'Inspector',
+                'Submitted by',
                 '${insp.inspectorName}'
                     '${insp.submittedAt != null ? ' (submitted ${DateFormat('dd/MM/yyyy h:mm a').format(insp.submittedAt!)})' : ''}',
               ),
             ]),
             pw.SizedBox(height: 4),
             pw.Text(
-              'Submitted digitally via MessCheck. The inspector confirmed this report in the app; submitted reports cannot be edited.',
+              'Submitted digitally via MessCheck. The supervisor confirmed this report in the app; submitted reports cannot be edited.',
               style: pw.TextStyle(fontSize: 6.5, color: PdfColor.fromHex('#66736F')),
             ),
           ],

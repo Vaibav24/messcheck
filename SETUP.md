@@ -36,18 +36,18 @@ flutter run
 If Gradle complains about `minSdk`, open `android/app/build.gradle.kts` and set `minSdk = 23`.
 If `flutter pub get` can't resolve versions, run `flutter pub upgrade --major-versions`.
 
-## 5. Make the warden account
-1. The warden installs the app, taps **Create account**, and fills the profile (any mess is fine).
+## 5. Make the manager account
+1. The manager installs the app, taps **Create account**, and fills the profile (any mess is fine).
 2. In Firebase console → Firestore → `users` → his document, change:
-   - `role` → `warden`
+   - `role` → `warden` (the database still uses the old internal names `warden` / `inspector`; the app shows them as Manager / Supervisor)
    - `approved` → `true`
-3. When he reopens the app, he gets the Warden dashboard.
+3. When he reopens the app, he gets the Manager dashboard.
 
-(The app itself can never make someone a warden, so nobody can promote themselves.)
+(The app itself can never make someone a manager, so nobody can promote themselves.)
 
-## 6. Inspectors
-Each inspector installs the app, creates an account and fills name / phone / role (Mess Inspector or Asst. Mess Inspector) / mess once.
-The warden sees them under **Inspectors → Waiting for your approval** and taps **Approve**.
+## 6. Supervisors
+Each supervisor installs the app, creates an account and fills name / phone / role (Mess Supervisor or Asst. Mess Supervisor) / mess once.
+The manager sees them under **Supervisors → Waiting for your approval** and taps **Approve**.
 
 ## 7. Build the APK to share
 ```bash
@@ -60,4 +60,4 @@ The APK is at `build/app/outputs/flutter-apk/app-release.apk`. Send it on WhatsA
 - One inspection per mess per morning. The document id is `messId_date`, so a second submission for the same mess and day is rejected.
 - Submitted inspections are locked: the Firestore rules block every edit and delete, even if someone modifies the app.
 - While filling, answers save on the phone automatically. Submitting needs internet, and if there's none the app says so and keeps everything.
-- PDFs are in English and laid out like the paper form. Tamil text the inspectors type shows correctly in the app, but may render imperfectly in the PDF.
+- PDFs are in English and laid out like the paper form. Tamil text the supervisors type shows correctly in the app, but may render imperfectly in the PDF.

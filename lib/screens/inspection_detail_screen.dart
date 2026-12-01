@@ -39,8 +39,6 @@ class _InspectionDetailScreenState extends State<InspectionDetailScreen> {
     final lang = context.lang;
     final mess = messById(insp.messId);
 
-    String typeLabel() => insp.messType.isEmpty ? '-' : context.tr(insp.messType);
-
     return Scaffold(
       appBar: AppBar(
         title: Text(context.tr('report')),
@@ -96,9 +94,6 @@ class _InspectionDetailScreenState extends State<InspectionDetailScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  _kv(context.tr('type'), typeLabel()),
-                  if (insp.messType == 'contractor')
-                    _kv(context.tr('contractorName'), insp.contractorName),
                   _kv(context.tr('studentsFed'), insp.studentsFed),
                   _kv(context.tr('auditTime'), insp.auditTime),
                   if (insp.messSupervisor.isNotEmpty)
@@ -147,10 +142,6 @@ class _InspectionDetailScreenState extends State<InspectionDetailScreen> {
                       const SizedBox(height: 8),
                       _kv(context.tr('actionTaken'),
                           insp.defects[i].action.isEmpty ? '-' : insp.defects[i].action),
-                      _kv(context.tr('responsible'),
-                          insp.defects[i].responsible.isEmpty
-                              ? '-'
-                              : insp.defects[i].responsible),
                       _kv(
                           context.tr('targetDate'),
                           insp.defects[i].targetDate.isEmpty

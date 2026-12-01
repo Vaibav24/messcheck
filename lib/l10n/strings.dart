@@ -90,8 +90,8 @@ const Map<String, Map<String, String>> _strings = {
     'ta': 'ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக',
   },
   'noAccount': {
-    'en': 'New inspector? Create an account',
-    'ta': 'புதிய ஆய்வாளரா? கணக்கை உருவாக்குக',
+    'en': 'New supervisor? Create an account',
+    'ta': 'புதிய மேற்பார்வையாளரா? கணக்கை உருவாக்குக',
   },
   'forgotPassword': {'en': 'Forgot password?', 'ta': 'கடவுச்சொல் மறந்துவிட்டதா?'},
   'resetSent': {
@@ -123,8 +123,8 @@ const Map<String, Map<String, String>> _strings = {
   // Profile setup
   'setupTitle': {'en': 'Tell us about you', 'ta': 'உங்களைப் பற்றி'},
   'setupSubtitle': {
-    'en': 'Only once. The warden will see these details.',
-    'ta': 'ஒருமுறை மட்டும். இந்த விவரங்களை காப்பாளர் பார்ப்பார்.',
+    'en': 'Only once. The manager will see these details.',
+    'ta': 'ஒருமுறை மட்டும். இந்த விவரங்களை மேலாளர் பார்ப்பார்.',
   },
   'yourName': {'en': 'Your full name', 'ta': 'உங்கள் முழுப் பெயர்'},
   'phone': {'en': 'Phone number', 'ta': 'கைப்பேசி எண்'},
@@ -133,13 +133,13 @@ const Map<String, Map<String, String>> _strings = {
     'ta': 'நீங்கள் எந்த உணவகத்தை ஆய்வு செய்கிறீர்கள்?',
   },
   'designation': {
-    'en': 'Designation (e.g. Mess Inspector, Asst. Warden)',
-    'ta': 'பதவி (எ.கா. உணவக ஆய்வாளர், உதவி காப்பாளர்)',
+    'en': 'Designation (e.g. Mess Supervisor, Asst. Manager)',
+    'ta': 'பதவி (எ.கா. உணவக மேற்பார்வையாளர், உதவி மேலாளர்)',
   },
   'continue': {'en': 'Continue', 'ta': 'தொடர்க'},
   'yourRole': {'en': 'You are the', 'ta': 'உங்கள் பதவி'},
-  'roleMess': {'en': 'Mess Inspector', 'ta': 'உணவக ஆய்வாளர்'},
-  'roleAsst': {'en': 'Asst. Mess Inspector', 'ta': 'உதவி உணவக ஆய்வாளர்'},
+  'roleMess': {'en': 'Mess Supervisor', 'ta': 'உணவக மேற்பார்வையாளர்'},
+  'roleAsst': {'en': 'Asst. Mess Supervisor', 'ta': 'உதவி உணவக மேற்பார்வையாளர்'},
   'pickRole': {'en': 'Pick your role', 'ta': 'உங்கள் பதவியைத் தேர்ந்தெடுக்கவும்'},
   'pickMess': {'en': 'Pick your mess', 'ta': 'உங்கள் உணவகத்தைத் தேர்ந்தெடுக்கவும்'},
   'errPhone': {'en': 'Enter a 10-digit phone number.', 'ta': '10 இலக்க கைப்பேசி எண்ணை உள்ளிடவும்.'},
@@ -147,13 +147,13 @@ const Map<String, Map<String, String>> _strings = {
   // Pending approval
   'pendingTitle': {'en': 'Waiting for approval', 'ta': 'ஒப்புதலுக்காகக் காத்திருக்கிறது'},
   'pendingBody': {
-    'en': 'Your account has been sent to the warden. You can start inspections once he approves it. This screen updates on its own.',
-    'ta': 'உங்கள் கணக்கு காப்பாளருக்கு அனுப்பப்பட்டது. அவர் ஒப்புதல் அளித்ததும் ஆய்வுகளைத் தொடங்கலாம். இந்தத் திரை தானாகவே புதுப்பிக்கப்படும்.',
+    'en': 'Your account has been sent to the manager. You can start inspections once he approves it. This screen updates on its own.',
+    'ta': 'உங்கள் கணக்கு மேலாளருக்கு அனுப்பப்பட்டது. அவர் ஒப்புதல் அளித்ததும் ஆய்வுகளைத் தொடங்கலாம். இந்தத் திரை தானாகவே புதுப்பிக்கப்படும்.',
   },
   'removedTitle': {'en': 'Access removed', 'ta': 'அணுகல் நீக்கப்பட்டது'},
   'removedBody': {
-    'en': 'The warden has removed your access. Contact the warden if this is a mistake.',
-    'ta': 'காப்பாளர் உங்கள் அணுகலை நீக்கியுள்ளார். இது தவறு என்றால் காப்பாளரைத் தொடர்பு கொள்ளவும்.',
+    'en': 'The manager has removed your access. Contact the manager if this is a mistake.',
+    'ta': 'மேலாளர் உங்கள் அணுகலை நீக்கியுள்ளார். இது தவறு என்றால் மேலாளரைத் தொடர்பு கொள்ளவும்.',
   },
 
   // Inspector home
@@ -183,10 +183,6 @@ const Map<String, Map<String, String>> _strings = {
   'date': {'en': 'Date', 'ta': 'தேதி'},
   'shift': {'en': 'Shift', 'ta': 'பணி நேரம்'},
   'morning': {'en': 'Morning', 'ta': 'காலை'},
-  'type': {'en': 'Type', 'ta': 'வகை'},
-  'college': {'en': 'College', 'ta': 'கல்லூரி'},
-  'contractor': {'en': 'Contractor', 'ta': 'ஒப்பந்ததாரர்'},
-  'contractorName': {'en': 'Contractor name', 'ta': 'ஒப்பந்ததாரரின் பெயர்'},
   'studentsFed': {'en': 'No. of students fed', 'ta': 'உணவருந்திய மாணவர் எண்ணிக்கை'},
   'auditTime': {'en': 'Audit time', 'ta': 'ஆய்வு நேரம்'},
   'asstSupervisor': {'en': 'Asst. supervisor', 'ta': 'உதவி மேற்பார்வையாளர்'},
@@ -205,8 +201,8 @@ const Map<String, Map<String, String>> _strings = {
     'ta': 'கட்டாயப் புலங்களை நிரப்பவும்.',
   },
   'defectsHint': {
-    'en': 'Failed points are added here automatically. Fill the action taken, who is responsible and the target date.',
-    'ta': 'குறையாகக் குறிக்கப்பட்டவை தானாக இங்கே சேர்க்கப்படும். எடுத்த நடவடிக்கை, பொறுப்பான நபர் மற்றும் இலக்குத் தேதியை நிரப்பவும்.',
+    'en': 'Failed points are added here automatically. Fill the action taken and the target date.',
+    'ta': 'குறையாகக் குறிக்கப்பட்டவை தானாக இங்கே சேர்க்கப்படும். எடுத்த நடவடிக்கை மற்றும் இலக்குத் தேதியை நிரப்பவும்.',
   },
   'noDefects': {
     'en': 'All points passed 🎉 No defects to report. You can still add one below.',
@@ -246,7 +242,7 @@ const Map<String, Map<String, String>> _strings = {
   'leave': {'en': 'Leave', 'ta': 'வெளியேறு'},
   'stay': {'en': 'Stay', 'ta': 'இரு'},
   'failedPoints': {'en': 'Failed points', 'ta': 'குறையான புள்ளிகள்'},
-  'inspector': {'en': 'Inspector', 'ta': 'ஆய்வாளர்'},
+  'inspector': {'en': 'Supervisor', 'ta': 'மேற்பார்வையாளர்'},
   'note': {'en': 'Note', 'ta': 'குறிப்பு'},
   'exportPdf': {'en': 'Share PDF', 'ta': 'PDF பகிர்'},
   'report': {'en': 'Inspection report', 'ta': 'ஆய்வு அறிக்கை'},
@@ -254,22 +250,22 @@ const Map<String, Map<String, String>> _strings = {
   'no': {'en': 'No', 'ta': 'இல்லை'},
 
   // Warden
-  'wardenDashboard': {'en': 'Warden dashboard', 'ta': 'காப்பாளர் பலகை'},
+  'wardenDashboard': {'en': 'Manager dashboard', 'ta': 'மேலாளர் பலகை'},
   'overview': {'en': 'Messes', 'ta': 'உணவகங்கள்'},
-  'inspectors': {'en': 'Inspectors', 'ta': 'ஆய்வாளர்கள்'},
+  'inspectors': {'en': 'Supervisors', 'ta': 'மேற்பார்வையாளர்கள்'},
   'submittedCount': {'en': '{a} of {b} messes submitted', 'ta': '{b} உணவகங்களில் {a} சமர்ப்பித்துள்ளன'},
   'pending': {'en': 'Pending', 'ta': 'நிலுவையில்'},
   'pendingApproval': {'en': 'Waiting for your approval', 'ta': 'உங்கள் ஒப்புதலுக்காகக் காத்திருப்பவை'},
-  'approved': {'en': 'Approved inspectors', 'ta': 'ஒப்புதல் பெற்ற ஆய்வாளர்கள்'},
+  'approved': {'en': 'Approved supervisors', 'ta': 'ஒப்புதல் பெற்ற மேற்பார்வையாளர்கள்'},
   'approve': {'en': 'Approve', 'ta': 'ஒப்புதல் அளி'},
   'reject': {'en': 'Remove', 'ta': 'நீக்கு'},
   'removeAccessConfirm': {
-    'en': 'Remove this inspector\'s access? They will not be able to submit inspections.',
-    'ta': 'இந்த ஆய்வாளரின் அணுகலை நீக்கவா? அவர்களால் ஆய்வுகளைச் சமர்ப்பிக்க முடியாது.',
+    'en': 'Remove this supervisor\'s access? They will not be able to submit inspections.',
+    'ta': 'இந்த மேற்பார்வையாளரின் அணுகலை நீக்கவா? அவர்களால் ஆய்வுகளைச் சமர்ப்பிக்க முடியாது.',
   },
   'changeMess': {'en': 'Change mess', 'ta': 'உணவகத்தை மாற்று'},
   'noPendingInspectors': {'en': 'No one waiting. 👍', 'ta': 'யாரும் காத்திருக்கவில்லை. 👍'},
-  'noInspectors': {'en': 'No approved inspectors yet.', 'ta': 'இதுவரை ஒப்புதல் பெற்ற ஆய்வாளர்கள் இல்லை.'},
+  'noInspectors': {'en': 'No approved supervisors yet.', 'ta': 'இதுவரை ஒப்புதல் பெற்ற மேற்பார்வையாளர்கள் இல்லை.'},
   'last30': {'en': 'Last 30 inspections', 'ta': 'கடைசி 30 ஆய்வுகள்'},
   'avgScore': {'en': 'Average score', 'ta': 'சராசரி மதிப்பெண்'},
   'passRate': {'en': 'Satisfactory days', 'ta': 'திருப்திகரமான நாட்கள்'},

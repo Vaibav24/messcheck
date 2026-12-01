@@ -6,13 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/inspection.dart';
 
 /// Saves the half-filled form on the phone, so nothing is lost if the app
-/// closes or there's no signal. Also remembers the mess type and contractor
-/// name to pre-fill tomorrow's form.
+/// closes or there's no signal.
 class LocalStore {
   LocalStore._();
 
   static String _draftKey(String messId, String date) => 'draft_${messId}_$date';
-  static const _lastHeaderKey = 'last_header';
 
   static Future<Inspection?> loadDraft(String messId, String date) async {
     final prefs = await SharedPreferences.getInstance();
@@ -46,34 +44,13 @@ class LocalStore {
     }
   }
 
-  static Future<void> saveLastHeader(Inspection insp) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _lastHeaderKey,
-      jsonEncode({
-        'messType': insp.messType,
-        'contractorName': insp.contractorName,
-      }),
-    );
-  }
-
-  /// A fresh inspection for today, pre-filled with yesterday's names.
+  /// A fresh inspection for today.
   static Future<Inspection> newInspection(String messId) async {
-    final prefs = await SharedPreferences.getInstance();
     final insp = Inspection(
       messId: messId,
       date: todayKey(),
       auditTime: DateFormat('HH:mm').format(DateTime.now()),
     );
-    final raw = prefs.getString(_lastHeaderKey);
-    if (raw != null) {
-      try {
-        final m = jsonDecode(raw) as Map<String, dynamic>;
-        insp
-          ..messType = m['messType'] as String? ?? ''
-          ..contractorName = m['contractorName'] as String? ?? '';
-      } catch (_) {}
-    }
     return insp;
   }
 }
